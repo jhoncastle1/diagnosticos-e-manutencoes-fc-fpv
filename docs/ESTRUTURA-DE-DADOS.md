@@ -1,6 +1,6 @@
 # Estrutura de dados
 
-Todos os dados do manual vivem em `data/*.js`, como variáveis globais em JavaScript puro (`var FAULTS = [...]`). São JSON válido dentro da atribuição — qualquer parser de JSON lê o conteúdo sem alteração. Os equivalentes `.json` puros também estão em `data/json/` para quem preferir consumir de outro programa.
+Todos os dados do manual vivem em `data/*.js`, como variáveis globais em JavaScript puro (`var FAULTS = [...]`). São JSON válido dentro da atribuição — qualquer parser de JSON lê o conteúdo sem alteração. Os equivalentes `.json` puros também estão em `data/json/`.
 
 ## `FAULTS` — biblioteca de falhas
 
@@ -28,7 +28,7 @@ Objeto indexado por nó. Cada nó tem `q` (a pergunta) e `opts`, um array de par
 
 ## `RESULTS` — desfechos da triagem
 
-Objeto indexado por id de desfecho. Cada resultado traz `titulo`, `texto` e `faults`, a lista de ids de `FAULTS` que ele aponta. 34 desfechos; todas as referências a falhas existem. O desfecho `res_multimetro` tem lista vazia de propósito — é orientação, não diagnóstico.
+Objeto indexado por id de desfecho. Cada resultado traz `nota` e `faults`, a lista de ids de `FAULTS` que ele aponta. 34 desfechos; todas as referências existem. O desfecho `res_multimetro` não aponta falha específica de propósito — é orientação, não diagnóstico.
 
 ## `CATS` — categorias
 
@@ -36,4 +36,4 @@ Array de triplas `[chave, nome exibido, descrição]`, na ordem em que aparecem 
 
 ## `SEVL` — severidade
 
-Objeto `{crit, high, med}` com o rótulo exibido de cada nível.
+Objeto `{crit, high, med, low}` com o rótulo exibido de cada nível.

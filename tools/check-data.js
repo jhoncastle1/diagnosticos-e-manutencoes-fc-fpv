@@ -13,7 +13,6 @@ for (const f of ['faults', 'quiz', 'results', 'cats', 'sevl']) {
 let fail = 0;
 const err = (m) => { console.log('  ERRO  ' + m); fail++; };
 
-// 1. campos obrigatórios
 const req = ['id','cat','sev','titulo','resumo','sintomas','causas','medir','passos','solucao','dica'];
 const ids = new Set(FAULTS.map(f => f.id));
 for (const fl of FAULTS) {
@@ -23,7 +22,6 @@ for (const fl of FAULTS) {
 }
 if (ids.size !== FAULTS.length) err('ids duplicados em FAULTS');
 
-// 2. destinos da triagem resolvem
 for (const [k, node] of Object.entries(QUIZ)) {
   if (!node.q || !Array.isArray(node.opts)) { err('QUIZ.' + k + ': nó malformado'); continue; }
   for (const o of node.opts) {
@@ -32,14 +30,12 @@ for (const [k, node] of Object.entries(QUIZ)) {
   }
 }
 
-// 3. referências a falhas
 for (const [k, res] of Object.entries(RESULTS)) {
   if (!Array.isArray(res.faults)) { err('RESULTS.' + k + ': faults ausente'); continue; }
   if (!res.faults.length) { console.log('  aviso RESULTS.' + k + ' nao aponta falha especifica (resultado orientativo)'); continue; }
   for (const fid of res.faults) if (!ids.has(fid)) err('RESULTS.' + k + ' -> falha inexistente "' + fid + '"');
 }
 
-// 4. relatório
 const alcancadas = new Set();
 for (const res of Object.values(RESULTS)) (res.faults || []).forEach(f => alcancadas.add(f));
 const naoCitadas = FAULTS.filter(f => !alcancadas.has(f.id)).map(f => f.id);
