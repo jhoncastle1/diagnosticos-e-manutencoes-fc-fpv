@@ -1,0 +1,22 @@
+{
+  "name": "diagnosticos-e-manutencoes-fc-fpv",
+  "version": "4.0.0",
+  "description": "Manual de bancada para diagnóstico e manutenção de Flight Controllers FPV - triagem interativa, biblioteca de falhas, componentes críticos e diagramas de medição.",
+  "private": true,
+  "scripts": {
+    "check": "node tools/check-data.js",
+    "serve": "python3 -m http.server 8080"
+  },
+  "license": "MIT",
+  "keywords": [
+    "fpv",
+    "flight-controller",
+    "drone",
+    "reparo",
+    "diagnostico",
+    "bancada",
+    "jhemcu",
+    "crazybee",
+    "geprc"
+  ]
+}
