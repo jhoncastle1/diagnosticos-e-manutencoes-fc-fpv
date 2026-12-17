@@ -1,1 +1,72 @@
-PENDENTE_INDEX_REAL
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico Técnico — Flight Controllers FPV · Manual de Bancada</title>
+<meta name="description" content="Manual de bancada para diagnóstico e manutenção de Flight Controllers FPV: triagem interativa, biblioteca de falhas, componentes críticos, diagramas de medição e tabelas de referência.">
+<meta name="author" content="jhoncastle1">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="shell">
+<nav class="toc">
+  <h2>Início</h2>
+  <a href="#top">Painel</a>
+  <a href="#triagem">Triagem interativa</a>
+  <h2>Diagnóstico</h2>
+  <a href="#biblioteca">Biblioteca de falhas</a>
+  <h2>Componentes</h2>
+  <a href="#componentes-crit">Componentes críticos</a>
+  <a href="#diagramas">Diagramas de medição</a>
+  <a href="#como-medir">Técnicas de medição</a>
+  <h2>Fabricantes</h2>
+  <a href="#fabricantes">JHEMCU / Crazybee / GEPRC</a>
+  <a href="#outras">Outras marcas</a>
+  <h2>Referência</h2>
+  <a href="#tabela-medidas">Tabela de referência</a>
+  <a href="#fluxo">Fluxograma de triagem</a>
+  <a href="#checklist">Checklist de bancada</a>
+</nav>
+<main>
+<header class="hero" id="top">
+  <div class="hero-tag"><span class="dot"></span> MANUAL DE BANCADA · REV 4.0</div>
+  <h1>Diagnóstico Técnico — <span>Flight Controllers FPV</span></h1>
+  <p>Manual de manutenção de bancada para placas de controle FPV: JHEMCU, Crazybee / Happymodel, GEPRC, Matek, SpeedyBee, iFlight, Foxeer, HGLRC, Flywoo, BETAFPV, Diatone e clones STM32. Padrões de falha por componente, medições com valores reais, testes passo a passo e a frequência com que cada defeito aparece na bancada.</p>
+  <div class="meta-row">
+    <span><b>FALHAS:</b> 26</span>
+    <span><b>COMPONENTES CRÍTICOS:</b> 8</span>
+    <span><b>DIAGRAMAS:</b> 11</span>
+    <span><b>MARCAS:</b> 11</span>
+    <span><b>TRIAGEM:</b> 20 PERGUNTAS</span>
+  </div>
+</header>
+<section id="triagem">
+  <h2 data-num="01">Triagem interativa</h2>
+  <p class="sub">Responda e o painel estreita o diagnóstico até o subsistema culpado, com as medições em ordem de execução e o diagrama correspondente. Funciona offline, dentro desta página.</p>
+  <div class="qbox" id="qbox"><div class="qhead"><span class="dot"></span> Fluxo de diagnóstico guiado</div><div id="qt"></div></div>
+</section>
+<section id="biblioteca">
+  <h2 data-num="02">Biblioteca de falhas — filtro por tipo de problema</h2>
+  <p class="sub">Cada falha traz sintomas de campo, causas em ordem de incidência, o que medir com valores de referência e o procedimento numerado. A etiqueta à direita indica a frequência na bancada.</p>
+  <div class="filters" id="filters"></div>
+  <div id="faultlist"></div>
+</section>
+<section id="componentes-crit">
+  <h2 data-num="03">Componentes críticos — os que mais dão problema</h2>
+  <p class="sub">Oito componentes concentram a esmagadora maioria dos reparos de FC em toda a categoria. Para cada um: função, modos de falha, como medir, sintomas que produz e o reparo de bancada.</p>
+<details class="comp"><summary><span class="sev med">COMP</span><b>Capacitor de entrada (low-ESR)</b><span class="chev">›</span></summary><div class="comp-body"><h4>Função na placa</h4><p>Filtra o ripple de corrente dos motores e impede brown-out da FC.</p><h4>Modos de falha</h4><ul><li>ESR alto com capacitância ainda normal — a falha mais traiçoeira, invisível ao multímetro comum</li><li>Abaulamento no topo ou vazamento por sobrecarga</li><li>Curto interno após bateria invertida</li><li>Capacitância reduzida silenciosamente com o tempo e o calor</li></ul><h4>Como medir</h4><ul><li>Multímetro em µF: valor pode medir normal e mesmo assim ter ESR alto</li><li>Teste de continuidade: deve marcar ∞ e subir conforme carrega</li><li>Inspeção visual: topo abaulado ou estufado é condenação imediata</li><li>Teste funcional (o único que revela ESR): medir o trilho de 5 V durante motor_test e comparar a queda</li></ul><h4>Sintomas que produz</h4><ul><li>Reinício ao armar</li><li>Reinício em throttle alto</li><li>Listras no vídeo que pioram com aceleração</li><li>Funciona em bancada e falha em voo</li></ul><h4>Reparo</h4><p>Substitua por low-ESR de valor igual ou maior. Ao trocar, use solda curta e o mais próximo possível das pads de VBAT/GND. Adicionar um segundo capacitor em paralelo é uma melhoria válida e comum em builds de 4S e 6S.</p><div class="call warn"><b>Onde aparece</b><p>Praticamente toda FC e todo AIO. É o componente que mais falha em toda a categoria.</p></div></div></details><details class="comp"><summary><span class="sev med">COMP</span><b>Regulador buck de 5 V</b><span class="chev">›</span></summary><div class="comp-body"><h4>Função na placa</h4><p>Converte a tensão da bateria (3,7 a 25,2 V) em 5 V estáveis para RX, OSD, câmera e VTX.</p><h4>Modos de falha</h4><ul><li>MOSFET interno em curto após sobrecorrente</li><li>Indutor com solda trincada, comum em quemops</li><li>Feedback (FB) comprometido, causando tensão errada</li><li>Subdimensionamento: esquenta e falha sob carga de periféricos</li></ul><h4>Como medir</h4><ul><li>Saída: 4,90 a 5,20 V estável sob carga</li><li>Indutor: baixa resistência (mΩ a poucos Ω), contínuo</li><li>Pino de feedback: tensão de referência (tipicamente ~0,8 V)</li><li>Consumo: corrente da carga do trilho de 5 V</li></ul><h4>Sintomas que produz</h4><ul><li>RX ou OSD somem quando a bateria é conectada</li><li>USB funciona mas bateria não</li><li>Tensão de 5 V cai em throttle</li><li>Aquecimento excessivo do buck</li></ul><h4>Reparo</h4><p>Verifique primeiro se a carga está puxando o trilho para baixo antes de condenar o buck. Se a carga estiver normal e a saída não subir, substitua o buck e o indutor juntos.</p><div class="call warn"><b>Onde aparece</b><p>Todas as FC e AIO. Em AIO de 1S, o buck é o ponto mais frágil por falta de margem.</p></div></div></details><details class="comp"><summary><span class="sev med">COMP</span><b>LDO de 3,3 V</b><span class="chev">›</span></summary><div class="comp-body"><h4>Função na placa</h4><p>Alimenta MCU, IMU, flash e barômetro com 3,3 V estáveis.</p><h4>Modos de falha</h4><ul><li>Degradação térmica por calor acumulado</li><li>Curto de saída, entregando a tensão de entrada — destrói MCU, IMU e flash</li><li>Aberto, com entrada presente e saída em 0 V</li><li>Saída instável, causando comportamento errático</li></ul><h4>Como medir</h4><ul><li>Entrada: ~5 V</li><li>Saída: 3,25 a 3,35 V</li><li>Corrente do trilho: 80 a 180 mA em repouso</li><li>Saída igual à entrada significa curto: NÃO energize de novo</li></ul><h4>Sintomas que produz</h4><ul><li>Placa não sobe</li><li>Gyro não detectado</li><li>Config que não salva</li><li>Boot aleatório e instável</li></ul><h4>Reparo</h4><p>Substitua o LDO. Se a corrente do trilho estiver alta, isole o consumidor antes — trocar o LDO não resolve fuga. Verifique a dissipação: LDO linear esquentando muito indica carga excessiva.</p><div class="call warn"><b>Onde aparece</b><p>Todas as FC. Em placas com muitos periféricos, o LDO é o segundo componente que mais falha.</p></div></div></details><details class="comp"><summary><span class="sev med">COMP</span><b>IMU / giroscópio</b><span class="chev">›</span></summary><div class="comp-body"><h4>Função na placa</h4><p>Mede a rotação e a aceleração da placa — é a base de todo o controle de voo.</p><h4>Modos de falha</h4><ul><li>Morte por ESD (a causa mais comum, e silenciosa)</li><li>Solda fria em pino SPI, produzindo gyro not found</li><li>CS preso em GND</li><li>Danificado por reflow anterior com calor excessivo</li><li>Descolado em queda</li></ul><h4>Como medir</h4><ul><li>3,3 V em VDD e VDDIO (alguns chips usam 1,8 V no VDDIO)</li><li>Continuidade de SCLK, MISO, MOSI e CS: 200 Ω a 5 kΩ</li><li>CS contra GND: preso é defeito</li><li>Ruído de gyro no blackbox comparado com referência</li></ul><h4>Sintomas que produz</h4><ul><li>gyro not found</li><li>Drift constante</li><li>Desarme em voo</li><li>Runaway e queda</li></ul><h4>Reparo</h4><p>Reflow dos pinos SPI antes de qualquer troca — resolve a maioria. A substituição do chip exige ar quente com pré-aquecimento da placa a 100 °C. Depois da troca, recalibre o acelerômetro e confirme a orientação da placa.</p><div class="call warn"><b>Onde aparece</b><p>Todas as FC. Proteja com pulseira antiestática: ESD é a causa principal de morte e não deixa marca visível.</p></div></div></details><details class="comp"><summary><span class="sev med">COMP</span><b>Conector USB-C</b><span class="chev">›</span></summary><div class="comp-body"><h4>Função na placa</h4><p>Interface de configuração e gravação de firmware.</p><h4>Modos de falha</h4><ul><li>Solda fria nos pinos, com contato intermitente por posição do cabo</li><li>Pino dobrado ou oxidado</li><li>Trilha de pad rompida por tração do cabo</li><li>TVS de ESD associado em curto</li></ul><h4>Como medir</h4><ul><li>Continuidade de VBUS, D+, D− e GND do conector até a pad</li><li>Teste em várias posições do cabo: falha por posição condena a solda</li><li>TVS em modo diodo</li></ul><h4>Sintomas que produz</h4><ul><li>PC não reconhece</li><li>Porta aparece e desaparece</li><li>Funciona em certa posição do cabo</li><li>Dispositivo desconhecido</li></ul><h4>Reparo</h4><p>Reflow do conector inteiro com fluxo é o reparo mais eficaz e mais barato. Substituição quando os pinos estão danificados. Reforce mecanicamente com epóxi após o reparo.</p><div class="call warn"><b>Onde aparece</b><p>Todas as FC modernas. É o componente que mais se solta em uso intenso e o reparo mais frequente de bancada.</p></div></div></details><details class="comp"><summary><span class="sev med">COMP</span><b>MOSFET do ESC</b><span class="chev">›</span></summary><div class="comp-body"><h4>Função na placa</h4><p>Chaveia a corrente de cada fase do motor.</p><h4>Modos de falha</h4><ul><li>Curto entre dreno e source por sobrecorrente ou travamento de motor</li><li>Falha em cascata: quando um vai, o par costuma ir junto</li><li>Gate danificado, causando canal sempre aberto ou sempre fechado</li><li>Solda frágil do dreno após reparo</li></ul><h4>Como medir</h4><ul><li>Fase contra VBAT e fase contra GND, em modo diodo, desenergizado: 0 V significa curto</li><li>Gate contra source: alta resistência num sentido, pull-down no outro</li><li>Comparação entre as 4 saidas: uma leitura diferente isola o canal ruim</li></ul><h4>Sintomas que produz</h4><ul><li>Motor mudo</li><li>Motor travado em rotação máxima</li><li>Consumo alto com ESC parado</li><li>Fumaça ao armar</li></ul><h4>Reparo</h4><p>Substitua o MOSFET com ar quente, mantendo package e especificação idênticos. Se dois estão em curto no mesmo canal, troque o par — trocar apenas um deixa o canal desequilibrado e a falha volta.</p><div class="call warn"><b>Onde aparece</b><p>Todo ESC, integrado ou externo. Em AIO de 1S, é o componente mais frágil de toda a placa por falta de margem de corrente.</p></div></div></details><details class="comp"><summary><span class="sev med">COMP</span><b>Flash SPI</b><span class="chev">›</span></summary><div class="comp-body"><h4>Função na placa</h4><p>Guarda configuração, perfis e logs de blackbox.</p><h4>Modos de falha</h4><ul><li>Setor defeituoso após muitas gravações</li><li>Esgotamento por blackbox contínuo</li><li>Solda fria nos pinos, especialmente CS</li><li>Chip remarcado em clones, com origem duvidosa</li></ul><h4>Como medir</h4><ul><li>Continuidade de CLK, MOSI, MISO e CS até o MCU</li><li>CS contra GND: preso impede comunicação</li><li>Teste de gravação: falha sempre no mesmo setor condena a flash</li></ul><h4>Sintomas que produz</h4><ul><li>Config não salva</li><li>no configuration a cada boot</li><li>Blackbox sem arquivos</li><li>Gravação de firmware falha</li></ul><h4>Reparo</h4><p>Apague o blackbox primeiro — isso resolve os casos de esgotamento de setores. Se a falha persistir, reflua os pinos e depois substitua a flash por outra de mesmo tamanho.</p><div class="call warn"><b>Onde aparece</b><p>Todas as FC com blackbox. A falha costuma aparecer só depois de muitos voos com logging ativo.</p></div></div></details><details class="comp"><summary><span class="sev med">COMP</span><b>Cristal do MCU</b><span class="chev">›</span></summary><div class="comp-body"><h4>Função na placa</h4><p>Fornece o clock de referência para o microcontrolador.</p><h4>Modos de falha</h4><ul><li>Trinca interna, funcionando a frio e falhando aquecido</li><li>Solda fria nos terminais ou nos capacitores de carga</li><li>Capacitor de carga (10 a 22 pF) em curto, matando a oscilação</li><li>Impacto mecânico em queda</li></ul><h4>Como medir</h4><ul><li>Frequência com osciloscópio ou frequencímetro: deve oscilar na frequência nominal</li><li>Capacitores de carga: medir capacitância e verificar se há curto</li><li>Aquecimento controlado da placa e novo teste</li></ul><h4>Sintomas que produz</h4><ul><li>Boot intermitente</li><li>Placa liga em algumas tentativas</li><li>Falha mais frequente depois de aquecer</li><li>PC não reconhece a placa</li></ul><h4>Reparo</h4><p>Reflow dos terminais com fluxo, substituindo os capacitores de carga junto. Se a falha é térmica, troque o cristal — ele perdeu integridade mecânica e não há reparo que resolva sem substituição.</p><div class="call warn"><b>Onde aparece</b><p>Todas as FC. O teste de aquecimento com secador é o diagnóstico mais rápido e vale por meia hora de multímetro.</p></div></div></details></section>
+</main>
+</div>
+<footer>
+  <span>MANUAL DE BANCADA · FLIGHT CONTROLLERS FPV · REV 4.0</span>
+  <span>26 FALHAS · 8 COMPONENTES · 11 DIAGRAMAS · 11 MARCAS</span>
+</footer>
+<script src="data/faults.js"></script>
+<script src="data/quiz.js"></script>
+<script src="data/results.js"></script>
+<script src="data/cats.js"></script>
+<script src="data/sevl.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
